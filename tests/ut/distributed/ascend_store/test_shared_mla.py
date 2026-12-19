@@ -228,6 +228,16 @@ def test_quantization_semantics_are_not_inferred_from_equal_payload_size():
     assert keys[0] != keys[1]
 
 
+def test_non_fp4_mla_preserves_shared_v1_schema(monkeypatch):
+    from vllm.distributed.kv_transfer.kv_connector.v1.mooncake_store.layout import HeadMajorStoreLayout
+
+    # Pin only the upstream fingerprint. The digest below is the pre-FP4
+    # shared_v1 schema for the split MLA and indexer fixture.
+    monkeypatch.setattr(HeadMajorStoreLayout, "schema_fingerprint", staticmethod(lambda *_: "fixed"))
+    layout, _ = mla(1, 0, False)
+    assert layout.schema == "c5325d9bb4b3426b6959e61e8aa60514bd401f99934a89c8d3c0493bbcc4691e"
+
+
 def test_shared_fp4_mla_layout_requires_and_hashes_latent_identity(monkeypatch):
     from vllm_ascend.core.kv_cache_interface import AscendMLAAttentionSpec
     from vllm_ascend.distributed.kv_transfer.kv_pool.ascend_store.shared_transfer import SharedPoolTransfer

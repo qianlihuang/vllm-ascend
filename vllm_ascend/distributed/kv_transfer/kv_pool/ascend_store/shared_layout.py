@@ -379,7 +379,8 @@ class SharedPoolLayout:
                 "scale_dim",
                 "scale_dtype",
                 "cache_sparse_sfa_c8",
-                "cache_sparse_sfa_fp4",
+                # Even a false or missing field changes existing shared_v1 keys.
+                *(("cache_sparse_sfa_fp4",) if self._fp4_identities else ()),
                 "cache_sparse_sfa_turboquant",
                 "cache_sparse_li_c8",
                 "cache_sparse_li_c4",
